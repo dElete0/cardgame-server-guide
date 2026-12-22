@@ -1,0 +1,23 @@
+# CardGame 独立服务器走隧道时的反向代理写法（2026-12-22）
+# 放进 nginx / OpenResty 的 server { } 里（1Panel：「网站 → 选那个网站 → 配置文件」）。
+# 隧道（ngrok、Cloudflare Tunnel 这些）转到这台机器的 80 口，由这里按路径分发：
+#   /cardgame-server/  → 服务器自己开的 WebSocket 口（只听本机，端口 = UDP 端口 + 10）
+#   /cardgame/         → 官方服务器清单那一份数据文件（只有官方服务器要）
+# 服务器的 Config/dedicated_server.json 里 webSocketPublicUrl 填 wss://<这个站点的域名>/cardgame-server/
+# （路径要和下面 location 的路径一致）。
+
+location /cardgame-server/ {
+    proxy_pass http://127.0.0.1:21110/;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+}
+
+# 只有官方服务器要：把这个目录里的 official-servers.json 发出去
+location /cardgame/ {
+    alias /opt/cardgame/;
+    default_type application/json;
+}

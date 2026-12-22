@@ -1,0 +1,14 @@
+[Unit]
+Description=CardGame Dedicated Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/cardgame-server/Bin
+ExecStart=/opt/cardgame-server/Bin/App --Process=1 --StartConfig=StartConfig/Dedicated --Console=1 --RoomIsolation=Fiber
+Restart=always
+RestartSec=5
+User=cardgame
+
+[Install]
+WantedBy=multi-user.target

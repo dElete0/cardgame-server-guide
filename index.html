@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardGame 独立服务器 · Linux 部署教程</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d1d9e0; --bg:#ffffff; --soft:#f6f8fa; --accent:#0969da; --warn:#9a6700; --warnbg:#fff8c5; --ok:#1a7f37; --okbg:#dafbe1; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 20px 80px; }
+  header { border-bottom: 1px solid var(--line); padding: 36px 0 18px; margin-bottom: 8px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { color: var(--ink); }
+  .lead { color: var(--muted); margin: 0; }
+  nav.toc { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; margin: 20px 0 8px; }
+  nav.toc ol { margin: 6px 0; padding-left: 22px; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  code { font: 14px/1.6 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 13.5px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .note, .warn, .ok { border-radius: 8px; padding: 12px 16px; margin: 14px 0; }
+  .note { background: #ddf4ff; border: 1px solid #54aeff66; }
+  .warn { background: var(--warnbg); border: 1px solid #d4a72c66; }
+  .ok { background: var(--okbg); border: 1px solid #2da44e66; }
+  .note::before { content: "说明 "; font-weight: 600; color: var(--accent); }
+  .warn::before { content: "注意 "; font-weight: 600; color: var(--warn); }
+  .ok::before { content: "正常现象 "; font-weight: 600; color: var(--ok); }
+  .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 16px 0; }
+  .path { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .path h3 { margin: 0 0 6px; font-size: 16px; }
+  .path p { margin: 0; font-size: 15px; color: var(--muted); }
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 40px; margin: 10px 0; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; text-align: center; line-height: 28px; font-weight: 600; }
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 8px 16px; margin: 14px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  a { color: var(--accent); }
+  .en { font-size: 15px; }
+  .en h2 { font-size: 20px; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>CardGame 独立服务器 · Linux 部署教程</h1>
+  <p class="lead">任何人都可以用自己的机器开一台 CardGame 服务器：同一台程序既能当玩家自建的服务器，也能当官方服务器，区别只在一个配置文件里的一项。本页讲怎么在 Linux 上架设、怎么让外面连进来、怎么维护官方服务器清单。</p>
+</header>
+
+<nav class="toc">
+  <strong>目录</strong>
+  <ol>
+    <li><a href="#pick">先选一种情况</a></li>
+    <li><a href="#download">拿到服务器包</a></li>
+    <li><a href="#selfhost">架一台自己的服务器（有公网地址）</a></li>
+    <li><a href="#tunnel">开在家里、没有公网地址：走隧道</a></li>
+    <li><a href="#register">进公开名单（让别人在游戏里找得到）</a></li>
+    <li><a href="#official">架设官方服务器</a></li>
+    <li><a href="#manifest">官方服务器清单 official-servers.json</a></li>
+    <li><a href="#faq">常见问题</a></li>
+    <li><a href="#en">English summary</a></li>
+  </ol>
+</nav>
+
+<h2 id="pick">1. 先选一种情况</h2>
+<div class="paths">
+  <div class="path">
+    <h3>我只是想在 Windows 上和朋友开一间房</h3>
+    <p>不用看下面的内容：打开游戏 → 登录页或主界面点「服务器」→ 点「用这台电脑开服」。游戏自己把安装目录里带的服务器程序起起来并连上；路由器里把 UDP 端口转发过来，别人就能进。这样开的服务器跟着游戏走，退出游戏就关。</p>
+  </div>
+  <div class="path">
+    <h3>我有一台 Linux 机器，有公网地址</h3>
+    <p>云主机、VPS、机房里的机器。按<a href="#selfhost">第 3 节</a>做：解压、改配置、放开 UDP 端口、启动，几分钟的事。x64 和 arm64（树莓派、ARM 小主机、电视盒子）都有现成的包。</p>
+  </div>
+  <div class="path">
+    <h3>我的 Linux 机器在家里，没有公网地址</h3>
+    <p>先按<a href="#selfhost">第 3 节</a>把服务器跑起来，再按<a href="#tunnel">第 4 节</a>用一条 HTTPS 隧道把外面接进来（走 WebSocket）。延迟比直连高一点，但不用动路由器。</p>
+  </div>
+</div>
+
+<h2 id="download">2. 拿到服务器包</h2>
+<p>到 <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers 仓库的 Releases 页面</a>下载，按机器的架构选：</p>
+<table>
+  <tr><th>文件</th><th>给哪种机器</th></tr>
+  <tr><td><code>cardgame-server_linux-x64_日期.zip</code></td><td>普通的电脑、云主机（Intel／AMD）</td></tr>
+  <tr><td><code>cardgame-server_linux-arm64_日期.zip</code></td><td>树莓派 4／5、各种 ARM 小主机、电视盒子（64 位系统）</td></tr>
+</table>
+<p>包里自带 .NET 运行时，服务器上不用另外安装任何运行环境。系统要求：带 glibc 的发行版（Ubuntu 20.04 及以上、Debian 11 及以上、Armbian、RHEL／Rocky 8 及以上等）；Alpine 这类用 musl 的不行。</p>
+<div class="note">包里是什么：<code>Bin/</code>（服务器程序）、<code>Config/</code>（配置表、服务器配置、密钥文件的空模板）、<code>start.sh</code>（启动脚本）、<code>README.md</code>（每一项配置的说明）。<code>Logs/</code> 运行后生成。</div>
+
+<h2 id="selfhost">3. 架一台自己的服务器（有公网地址）</h2>
+<ol class="steps">
+  <li>
+    <p>上传压缩包，解压到一个固定的目录（下面都按 <code>/opt/cardgame-server</code> 说）：</p>
+    <pre><code>sudo mkdir -p /opt/cardgame-server
+sudo unzip cardgame-server_linux-x64_日期.zip -d /opt/cardgame-server
+ls /opt/cardgame-server        # 应该看到 Bin  Config  start.sh  README.md</code></pre>
+    <p>arm64 的机器换成 arm64 那个压缩包。</p>
+  </li>
+  <li>
+    <p>改配置 <code>Config/dedicated_server.json</code>。每一项的意思都写在同目录的 <code>dedicated_server.default.json</code> 里，常用的就这几项：</p>
+    <pre><code>{
+  "serverName": "我的服务器",
+  "port": 21100,
+  "maxPlayers": 32,
+  "registry": { "enabled": true }
+}</code></pre>
+    <table>
+      <tr><th>项</th><th>缺省</th><th>意思</th></tr>
+      <tr><td><code>serverName</code></td><td>CardGame 服务器</td><td>服务器名单里显示的名字（不能带「官方」「Official」）</td></tr>
+      <tr><td><code>port</code></td><td>21100</td><td>对外的 UDP 端口</td></tr>
+      <tr><td><code>maxPlayers</code></td><td>200</td><td>同时在线人数上限，0 = 不限</td></tr>
+      <tr><td><code>advertiseAddress</code></td><td>空</td><td>对外公布的地址 <code>域名:21100</code>。有域名就填，以后换机器只改域名解析</td></tr>
+      <tr><td><code>registry.enabled</code></td><td>true</td><td>要不要进公开名单；只给拿到地址的朋友玩就改成 false</td></tr>
+      <tr><td><code>reconnectGraceSeconds</code></td><td>180</td><td>对局中掉线保留座位多少秒</td></tr>
+    </table>
+    <p>文件是纯 JSON，不能写注释。改完要重启服务器。</p>
+  </li>
+  <li>
+    <p>放开 UDP 端口。云主机在控制台的安全组里放行 <strong>UDP 21100</strong>（或你改的端口）；机器自己开了防火墙的也要放：</p>
+    <pre><code>sudo ufw allow 21100/udp        # Ubuntu/Debian 用了 ufw 的话</code></pre>
+  </li>
+  <li>
+    <p>先手动跑一次，看看能不能起来：</p>
+    <pre><code>cd /opt/cardgame-server &amp;&amp; sudo bash start.sh</code></pre>
+    <p>看到下面这一行就是开好了（<code>Ctrl+C</code> 关服）：</p>
+    <pre><code>[独立服] 「我的服务器」启动完成：对外UDP端口 21100，自建服，同时在线上限 32，…</code></pre>
+  </li>
+  <li>
+    <p>写成系统服务，让它一直挂着、开机自启、崩了自己拉起来：</p>
+    <pre><code>sudo useradd -r -s /usr/sbin/nologin cardgame 2&gt;/dev/null
+sudo chown -R cardgame:cardgame /opt/cardgame-server
+sudo chmod +x /opt/cardgame-server/Bin/App      # 第 4 步手动跑过一次的话已经有了，补一下不碍事</code></pre>
+    <p>新建 <code>/etc/systemd/system/cardgame-server.service</code>（本页所在仓库的 <code>systemd/</code> 目录下有现成的）：</p>
+    <pre><code>[Unit]
+Description=CardGame Dedicated Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/cardgame-server/Bin
+ExecStart=/opt/cardgame-server/Bin/App --Process=1 --StartConfig=StartConfig/Dedicated --Console=1 --RoomIsolation=Fiber
+Restart=always
+RestartSec=5
+User=cardgame
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+    <pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now cardgame-server
+journalctl -u cardgame-server -f        # 看日志，Ctrl+C 退出查看</code></pre>
+  </li>
+  <li>
+    <p>想让别人在游戏的服务器列表里直接找得到，接着做<a href="#register">第 5 节</a>。</p>
+  </li>
+</ol>
+
+<h2 id="tunnel">4. 开在家里、没有公网地址：走隧道</h2>
+<p>家里的机器通常没有公网地址，或者在多层路由器后面开不了端口。这时可以用一条 <strong>HTTPS 隧道</strong>（ngrok、Cloudflare Tunnel、frp 这一类）把外面的连接接到家里来。游戏支持用 <strong>WebSocket</strong> 连服务器，就是为这种情况准备的。</p>
+<pre><code>玩家 ──wss://──▶ 隧道服务商 ──https──▶ 你家里机器上的隧道程序 / 反向代理 ──▶ 服务器（127.0.0.1:21110）</code></pre>
+<h3>4.1 服务器这一头</h3>
+<p>服务器缺省就在 <code>127.0.0.1</code> 上开了一个只给本机连的 WebSocket 口，端口 = UDP 端口 + 10（UDP 21100 时是 <code>http://127.0.0.1:21110/</code>）。配置里把对外的网址填上：</p>
+<pre><code>{
+  "serverName": "我的服务器",
+  "port": 21100,
+  "webSocketPublicUrl": "wss://你的隧道域名/cardgame-server/",
+  "registry": { "enabled": true }
+}</code></pre>
+<p>改完重启服务器，日志里会有 <code>[独立服] WebSocket 监听起来了：http://localhost:21110/</code>。</p>
+
+<h3>4.2 隧道这一头</h3>
+<p><strong>ngrok</strong>（在跑服务器的那台机器上运行；免费账号可以先申请一个固定域名）：</p>
+<pre><code># 隧道直接转到服务器的 WebSocket 口
+ngrok http --url=你的固定域名.ngrok-free.dev http://127.0.0.1:21110</code></pre>
+<p>那么 <code>webSocketPublicUrl</code> 就填 <code>wss://你的固定域名.ngrok-free.dev/</code>（后面不带路径）。</p>
+<p><strong>同一个域名还要给别的服务用</strong>（机器上已经有 nginx／OpenResty／1Panel 这些反向代理）：让隧道转到反向代理的 80 口，由反向代理按路径分发：</p>
+<pre><code># nginx / OpenResty 的 server { } 里加一段；1Panel 在「网站 → 配置文件」里改
+location /cardgame-server/ {
+    proxy_pass http://127.0.0.1:21110/;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+}</code></pre>
+<p>这时 <code>webSocketPublicUrl</code> 填 <code>wss://你的隧道域名/cardgame-server/</code>（要和 <code>location</code> 的路径一致）。</p>
+<p><strong>Cloudflare Tunnel</strong>（自己的域名托管在 Cloudflare 时免费）：</p>
+<pre><code># 临时试一下（每次运行给一个随机网址，会变）
+cloudflared tunnel --url http://localhost:21110
+
+# 固定的：在 ~/.cloudflared/config.yml 里给这个域名加一条
+ingress:
+  - hostname: play.example.com
+    path: ^/cardgame-server/
+    service: http://localhost:21110
+  - service: http_status:404</code></pre>
+<div class="warn">只走隧道的玩家延迟比 UDP 直连高一些，隧道服务商的免费档一般也限流量和连接数。能开端口就用 UDP。服务器页上走隧道的那一台会标着「隧道」。</div>
+
+<h2 id="register">5. 进公开名单（让别人在游戏里找得到）</h2>
+<p>服务器起来以后不会自动进名单——登记要用一个人的 Steam 身份（登录着 Steam 并拥有本游戏），所以由开服的人在游戏里点一下：</p>
+<ol class="steps">
+  <li>在一台电脑上打开游戏，登录页或主界面点「服务器」。</li>
+  <li>在地址栏填这台服务器的地址连上它（就在这台机器上开的填 <code>127.0.0.1:21100</code>；远端的填 <code>域名:21100</code>，走隧道的填它的 <code>wss://…</code> 网址）。</li>
+  <li>点「登记到公开名单」。成功后所有玩家的服务器列表里就有它。</li>
+</ol>
+<p>之后的事都是自动的：服务器每 8 秒报一次心跳；关服、或断网半分钟左右自动从名单上下掉；登记处（官方服务器）重启过会自己补登记。同一个 Steam 号名下最多 2 台服务器；名单最多 2000 台。</p>
+<p>不想进名单：把 <code>registry.enabled</code> 改成 <code>false</code>，把地址发给朋友，他们在服务器页面填地址直连。</p>
+
+<h2 id="official">6. 架设官方服务器</h2>
+<p>官方服务器和自建服务器是同一份程序，多了三件事：它是<strong>服务器登记处</strong>（自建服务器到它这里登记，玩家向它要名单）、它是<strong>所有玩家的默认服务器</strong>、它<strong>永远验 Steam 登录票据</strong>。</p>
+<ol class="steps">
+  <li>
+    <p>按第 3 节把服务器跑起来，再把 <code>Config/dedicated_server.json</code> 改成：</p>
+    <pre><code>{
+  "serverName": "官方服务器",
+  "isOfficial": true,
+  "officialServerId": "official-1",
+  "advertiseAddress": "play.example.com:21100",
+  "webSocketPublicUrl": "",
+  "maxPlayers": 200,
+  "reportBugs": false,
+  "steam": { "requireTicket": true }
+}</code></pre>
+    <p>开在家里走隧道的话 <code>advertiseAddress</code> 留空、<code>webSocketPublicUrl</code> 填隧道网址。<code>officialServerId</code> 是这台在官方服务器清单（第 7 节）里的编号。</p>
+  </li>
+  <li>
+    <p>填密钥。包里 <code>Config/secrets/</code> 下的文件都是空的：</p>
+    <table>
+      <tr><th>文件</th><th>填什么</th></tr>
+      <tr><td><code>Config/secrets/steam.json</code></td><td><code>{"steamWebApiKey": "…"}</code> —— Steam 网页接口密钥（Steamworks 后台申请）。没有它谁都登录不了，服务器启动时会报错说明</td></tr>
+      <tr><td><code>Config/secrets/official.json</code></td><td><code>{"peerKey": "…"}</code> —— 几台官方服务器之间对排位账本用的口令，自己随便定一串长字符；有多台（或者以后要加第二台）时才要填，各台填一样的</td></tr>
+    </table>
+    <div class="warn">密钥只放在这台服务器上，不要发给别人、不要提交进任何代码仓库。</div>
+  </li>
+  <li>重启服务器。日志里要有 <code>[密钥] 读取完毕：Steam 密钥有</code>、<code>[登记处] 开张</code>、<code>官方服（兼服务器登记处）</code> 这几行。</li>
+  <li>把这台写进官方服务器清单（第 7 节）：改 <a href="https://github.com/dElete0/cardgame-servers/blob/main/official-servers.json">cardgame-servers 仓库里的那一份</a>，再照着改一份放进这台服务器对外发清单的那个目录（下面一段说的那个文件）。</li>
+</ol>
+<p>官方服务器那一份放在它对外的网站上，路径是游戏里写死的 <code>/cardgame/official-servers.json</code>。服务器走反向代理时加一段把它发出去（下面的例子按文件放在 <code>/opt/cardgame/</code> 里）：</p>
+<pre><code>location /cardgame/ {
+    alias /opt/cardgame/;
+    default_type application/json;
+}</code></pre>
+<div class="note">走隧道的官方服务器，这一份和第 4.2 节里的 <code>/cardgame-server/</code> 那一段放在同一个 <code>server { }</code> 里就行。</div>
+
+<h2 id="manifest">7. 官方服务器清单 official-servers.json</h2>
+<p>玩家进游戏时先从网上取这份清单，所以<strong>加服务器、换服务器、换默认服务器都不用更新游戏</strong>。游戏按下面的先后取，拿到一份就不再往下取：</p>
+<table>
+  <tr><th>顺序</th><th>从哪取</th><th>说明</th></tr>
+  <tr><td>1</td><td>官方服务器上的那一份</td><td>和服务器放在一处，改完立刻生效</td></tr>
+  <tr><td>2</td><td>GitHub Pages（cardgame-servers 仓库）</td><td>服务器那一份取不到时的备用；改仓库里的文件，一两分钟后生效</td></tr>
+  <tr><td>3</td><td>CDN 镜像（jsDelivr）</td><td>再备用；镜像有缓存，最长约 12 小时才更新</td></tr>
+</table>
+<p>格式：</p>
+<pre><code>{
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "defaultId": "official-1",
+  "servers": [
+    { "id": "official-1", "udp": "play.example.com:21100", "ws": "", "lan": "", "priority": 0 }
+  ]
+}</code></pre>
+<table>
+  <tr><th>项</th><th>意思</th></tr>
+  <tr><td><code>defaultId</code></td><td>所有玩家默认进哪一台（<code>servers</code> 里某一条的 <code>id</code>）</td></tr>
+  <tr><td><code>id</code></td><td>这一台的编号，和服务器配置里的 <code>officialServerId</code> 对上</td></tr>
+  <tr><td><code>udp</code></td><td>UDP 直连地址 <code>域名:端口</code>；走隧道的机器留空</td></tr>
+  <tr><td><code>ws</code></td><td>WebSocket 网址 <code>wss://域名/路径</code>；不开放就留空</td></tr>
+  <tr><td><code>lan</code></td><td>同一个局域网里可以直连的内网地址（可选）；玩家按 UDP → WebSocket → 内网的先后试</td></tr>
+  <tr><td><code>priority</code></td><td>数字小的排在前面</td></tr>
+</table>
+<h3>7.1 怎么改</h3>
+<ol class="steps">
+  <li>在 GitHub 上打开 <a href="https://github.com/dElete0/cardgame-servers/blob/main/official-servers.json">cardgame-servers 仓库的 <code>official-servers.json</code></a>（右上角铅笔图标），改完点「Commit changes」。一两分钟后 <a href="https://delete0.github.io/cardgame-servers/official-servers.json">这个网址</a>上就是新的。</li>
+  <li>官方服务器那一份照样改一份（第 6 节说的那个文件），改完就是新的，不用重启服务器。嫌两处都要改麻烦，可以在服务器上放一个定时任务从仓库里同步，就不用手工改第二处。</li>
+  <li>想让 CDN 镜像立刻跟上，在浏览器里打开一次 <code>https://purge.jsdelivr.net/gh/dElete0/cardgame-servers@main/official-servers.json</code>。</li>
+</ol>
+<h3>7.2 换服务器、加服务器（新老交接不空档）</h3>
+<ol class="steps">
+  <li>新服务器先架起来，两台官方服务器的 <code>peerKey</code> 填成一样的：它们会互相同步排位账本和服务器名单，玩家连哪台都是同一本账。</li>
+  <li>清单里把新服务器加进去（老的先留着）。此时玩家两台都连得上。</li>
+  <li>确认新服务器稳定以后，把 <code>defaultId</code> 改成新服务器的编号，再过一阵把老的那一条删掉。</li>
+  <li>只是改了地址（比如换了域名解析）：直接改那一条的 <code>udp</code>／<code>ws</code> 就行。</li>
+</ol>
+
+<h2 id="faq">8. 常见问题</h2>
+<details><summary>启动报「不是可执行文件」「Permission denied」</summary>
+<p>用 <code>bash start.sh</code> 启动（脚本会自己加执行权限）；或者 <code>chmod +x Bin/App</code>。</p>
+</details>
+<details><summary>启动后马上退出，提示端口被占（Address already in use）</summary>
+<p>这台机器上已经有一台在用同一个端口：改 <code>port</code>，或者把那一台关掉。</p>
+</details>
+<details><summary>玩家连不上</summary>
+<p>按顺序查：① 服务器日志里有没有「启动完成」；② 云主机安全组和系统防火墙放行了 <strong>UDP</strong> 端口（只放 TCP 没用）；③ 走隧道的话，在服务器那台机器上执行 <code>curl -i http://127.0.0.1:21110/</code> 要有回应，再看隧道程序是不是在跑、<code>webSocketPublicUrl</code> 和隧道网址是不是一致；④ 玩家那边游戏的服务器页面直接填地址试。</p>
+</details>
+<details><summary>玩家进游戏提示「游戏版本和服务器的不一致」</summary>
+<p>服务器包的版本要和玩家手里的游戏版本一致。游戏更新后要换新打的服务器包（Releases 里下新的，替换 <code>Bin/</code> 和 <code>Config/Excel/</code>，保留 <code>Config/dedicated_server.json</code>、<code>Config/secrets/</code> 和 <code>Config/registry.json</code>）。</p>
+</details>
+<details><summary>「登记到公开名单」失败</summary>
+<p>登记要用能验证的 Steam 身份：这台电脑上要登录着 Steam、这个 Steam 账号要拥有本游戏、游戏要以 Steam 方式启动。另外同一个 Steam 账号名下最多 2 台服务器，服务器名不能带「官方」「Official」。</p>
+</details>
+<details><summary>日志在哪</summary>
+<p><code>Logs/</code> 文件夹（和 <code>Bin</code>、<code>Config</code> 平级），按小时归档、保留最近 7 天；出了问题看 <code>*.Error.log</code> 和 <code>*.Warn.log</code>。做成系统服务的，<code>journalctl -u cardgame-server</code> 也能看。</p>
+</details>
+<details><summary>一台机器想开多台</summary>
+<p>每一台各解压一份、<code>port</code> 用不同的端口即可。</p>
+</details>
+
+<h2 id="en">English summary</h2>
+<div class="en">
+<p>Anyone can host a CardGame server on Linux with the packages from the <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers repository's Releases</a> page (<code>linux-x64</code> and <code>linux-arm64</code>; the .NET runtime is included; any glibc distribution works, Alpine/musl does not).</p>
+<ol>
+  <li>Unzip to e.g. <code>/opt/cardgame-server</code>.</li>
+  <li>Edit <code>Config/dedicated_server.json</code> (<code>serverName</code>, <code>port</code> = UDP 21100 by default, <code>maxPlayers</code>, <code>advertiseAddress</code>). Every option is explained in <code>Config/dedicated_server.default.json</code>.</li>
+  <li>Open the UDP port in the cloud firewall / security group and in the OS firewall.</li>
+  <li>Run <code>bash start.sh</code>, or install the provided systemd unit (<code>systemd/cardgame-server.service</code>).</li>
+  <li>To appear in the public in-game server list: open the game on any PC → “Servers” → connect to this server's address → “Register Server”. Registration requires a Steam session that owns the game.</li>
+</ol>
+<p>Behind NAT / without a public IP: set <code>webSocketPublicUrl</code> to an <code>wss://</code> URL served by an HTTPS tunnel (ngrok, Cloudflare Tunnel, frp…). The server listens for WebSocket on <code>127.0.0.1</code>, port = UDP port + 10; point the tunnel (or a local reverse proxy with WebSocket upgrade) at it.</p>
+<p>The official server list <code>official-servers.json</code> in the cardgame-servers repository tells every game client which servers are official and which one is the default, so servers can be added or moved without a game update.</p>
+</div>
+
+<footer>CardGame 独立服务器 · 本页在 <a href="https://github.com/dElete0/cardgame-server-guide">dElete0/cardgame-server-guide</a> 维护；官方服务器清单 <code>official-servers.json</code> 和服务器程序在 <a href="https://github.com/dElete0/cardgame-servers">dElete0/cardgame-servers</a> · 更新于 2026-12-22</footer>
+</main>
+</body>
+</html>
