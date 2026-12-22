@@ -258,7 +258,7 @@ ingress:
   <tr><th>顺序</th><th>从哪取</th><th>说明</th></tr>
   <tr><td>1</td><td>官方服务器上的那一份</td><td>和服务器放在一处，改完立刻生效</td></tr>
   <tr><td>2</td><td>GitHub Pages（cardgame-servers 仓库）</td><td>服务器那一份取不到时的备用；改仓库里的文件，一两分钟后生效</td></tr>
-  <tr><td>3</td><td>Gitee 镜像（国内；连不上 GitHub 时走它）</td><td>和 GitHub 上是同一份，几分钟内自动同步过去</td></tr>
+  <tr><td>3</td><td>Gitee 镜像（国内；连不上 GitHub 时走它）</td><td>和 GitHub 上是同一份；两边互相同步，在哪边改都行，几分钟内跟上</td></tr>
   <tr><td>4</td><td>CDN 镜像（jsDelivr）</td><td>再备用；镜像有缓存，最长约 12 小时才更新</td></tr>
 </table>
 <p>格式：</p>
@@ -281,16 +281,17 @@ ingress:
 </table>
 <h3>7.1 怎么改</h3>
 <ol class="steps">
-  <li>在 GitHub 上打开 <a href="https://github.com/dElete0/cardgame-servers/blob/main/official-servers.json">cardgame-servers 仓库的 <code>official-servers.json</code></a>（右上角铅笔图标），改完点「Commit changes」。一两分钟后 <a href="https://delete0.github.io/cardgame-servers/official-servers.json">这个网址</a>上就是新的。</li>
+  <li>在 GitHub 上打开 <a href="https://github.com/dElete0/cardgame-servers/blob/main/official-servers.json">cardgame-servers 仓库的 <code>official-servers.json</code></a>（右上角铅笔图标），改完点「Commit changes」。一两分钟后 <a href="https://delete0.github.io/cardgame-servers/official-servers.json">这个网址</a>上就是新的。连不上 GitHub 的话，在 Gitee 上改<a href="https://gitee.com/dEleteM/cardgame-servers/blob/main/official-servers.json">同一份文件</a>也一样，几分钟后两边都是新的。</li>
   <li>官方服务器那一份照样改一份（第 6 节说的那个文件），改完就是新的，不用重启服务器。嫌两处都要改麻烦，可以在服务器上放一个定时任务从仓库里同步，就不用手工改第二处。</li>
   <li>想让 CDN 镜像立刻跟上，在浏览器里打开一次 <code>https://purge.jsdelivr.net/gh/dElete0/cardgame-servers@main/official-servers.json</code>。</li>
 </ol>
-<div class="note">Gitee 上的镜像不用管：官方服务器每 5 分钟自动把 GitHub 上的新内容同步过去（改完 GitHub 等几分钟就行）。只有<strong>服务器包换了新版本</strong>的时候要另外动手：新包要再传一份到 <a href="https://gitee.com/dEleteM/cardgame-servers/releases">Gitee 的发行版</a>上，那两个包不在这 5 分钟的自动同步里。</div>
+<div class="note">GitHub 和 Gitee 两边不用自己对：家里的服务器每 5 分钟把两边对齐，<strong>在哪边改都行</strong>（Gitee 上改的，不到一分钟 GitHub 上就是新的）。只有两边在同一会儿都有人改、改到互相冲突的时候要人来合。只有<strong>服务器包换了新版本</strong>的时候要另外动手：新包要再传一份到 <a href="https://gitee.com/dEleteM/cardgame-servers/releases">Gitee 的发行版</a>上，那两个包不在这 5 分钟的自动同步里。</div>
+<div class="note"><strong>连不上的服务器会被自动摘掉</strong>：清单上的服务器连续 3 轮连不上（照玩家连它的方式握手；一般几分钟内），家里的服务器就把它从 GitHub 和 Gitee 上的清单里摘掉，恢复以后连续 3 轮连得上再放回原来的位置。某台临时下线、临时断网，不用手工去改清单。有一台从小主机那里连不上、玩家却连得上的，在它的那一条里加上 <code>"skipCheck": true</code>，就不会被摘。</div>
 <h3>7.2 换服务器、加服务器（新老交接不空档）</h3>
 <ol class="steps">
   <li>新服务器先架起来，两台官方服务器的 <code>peerKey</code> 填成一样的：它们会互相同步排位账本和服务器名单，玩家连哪台都是同一本账。</li>
   <li>清单里把新服务器加进去（老的先留着）。此时玩家两台都连得上。</li>
-  <li>确认新服务器稳定以后，把 <code>defaultId</code> 改成新服务器的编号，再过一阵把老的那一条删掉。</li>
+  <li>确认新服务器稳定以后，把 <code>defaultId</code> 改成新服务器的编号，再过一阵把老的那一条删掉（老的服务器关掉不开了的话，它连不上以后会被自动摘掉，见上面）。</li>
   <li>只是改了地址（比如换了域名解析）：直接改那一条的 <code>udp</code>／<code>ws</code> 就行。</li>
 </ol>
 
@@ -319,7 +320,7 @@ ingress:
 
 <h2 id="en">English summary</h2>
 <div class="en">
-<p>Anyone can host a CardGame server on Linux with the packages from the <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers repository's Releases</a> page (<code>linux-x64</code> and <code>linux-arm64</code>; the .NET runtime is included; any glibc distribution works, Alpine/musl does not). A mirror on Gitee — <a href="https://gitee.com/dEleteM/cardgame-server-guide">this guide as plain text</a> and <a href="https://gitee.com/dEleteM/cardgame-servers/releases">the same packages</a> — is kept for players in mainland China who cannot reach GitHub; it syncs from GitHub every few minutes.</p>
+<p>Anyone can host a CardGame server on Linux with the packages from the <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers repository's Releases</a> page (<code>linux-x64</code> and <code>linux-arm64</code>; the .NET runtime is included; any glibc distribution works, Alpine/musl does not). A mirror on Gitee — <a href="https://gitee.com/dEleteM/cardgame-server-guide">this guide as plain text</a> and <a href="https://gitee.com/dEleteM/cardgame-servers/releases">the same packages</a> — is kept for players in mainland China who cannot reach GitHub; it is kept in sync with GitHub in both directions every few minutes.</p>
 <ol>
   <li>Unzip to e.g. <code>/opt/cardgame-server</code>.</li>
   <li>Edit <code>Config/dedicated_server.json</code> (<code>serverName</code>, <code>port</code> = UDP 21100 by default, <code>maxPlayers</code>, <code>advertiseAddress</code>). Every option is explained in <code>Config/dedicated_server.default.json</code>.</li>
@@ -328,7 +329,7 @@ ingress:
   <li>To appear in the public in-game server list: open the game on any PC → “Servers” → connect to this server's address → “Register Server”. Registration requires a Steam session that owns the game.</li>
 </ol>
 <p>Behind NAT / without a public IP: set <code>webSocketPublicUrl</code> to an <code>wss://</code> URL served by an HTTPS tunnel (ngrok, Cloudflare Tunnel, frp…). The server listens for WebSocket on <code>127.0.0.1</code>, port = UDP port + 10; point the tunnel (or a local reverse proxy with WebSocket upgrade) at it.</p>
-<p>The official server list <code>official-servers.json</code> in the cardgame-servers repository tells every game client which servers are official and which one is the default, so servers can be added or moved without a game update.</p>
+<p>The official server list <code>official-servers.json</code> in the cardgame-servers repository tells every game client which servers are official and which one is the default, so servers can be added or moved without a game update. Servers that stay unreachable are removed from the list automatically (and put back when they return).</p>
 </div>
 
 <footer>CardGame 独立服务器 · 本页在 <a href="https://github.com/dElete0/cardgame-server-guide">dElete0/cardgame-server-guide</a> 维护（国内镜像 <a href="https://gitee.com/dEleteM/cardgame-server-guide">Gitee</a>）；官方服务器清单 <code>official-servers.json</code> 和服务器程序在 <a href="https://github.com/dElete0/cardgame-servers">dElete0/cardgame-servers</a>（国内镜像 <a href="https://gitee.com/dEleteM/cardgame-servers">Gitee</a>） · 更新于 2026-12-23</footer>

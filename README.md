@@ -237,7 +237,7 @@
 |----|----|----|
 | 1 | 官方服务器上的那一份 | 和服务器放在一处，改完立刻生效 |
 | 2 | GitHub Pages（cardgame-servers 仓库） | 服务器那一份取不到时的备用；改仓库里的文件，一两分钟后生效 |
-| 3 | Gitee 镜像（国内；连不上 GitHub 时走它） | 和 GitHub 上是同一份，几分钟内自动同步过去 |
+| 3 | Gitee 镜像（国内；连不上 GitHub 时走它） | 和 GitHub 上是同一份；两边互相同步，在哪边改都行，几分钟内跟上 |
 | 4 | CDN 镜像（jsDelivr） | 再备用；镜像有缓存，最长约 12 小时才更新 |
 
 格式：
@@ -262,17 +262,19 @@
 
 ### 7.1 怎么改
 
-1.  在 GitHub 上打开 [cardgame-servers 仓库的 `official-servers.json`](https://github.com/dElete0/cardgame-servers/blob/main/official-servers.json)（右上角铅笔图标），改完点「Commit changes」。一两分钟后 [这个网址](https://delete0.github.io/cardgame-servers/official-servers.json)上就是新的。
+1.  在 GitHub 上打开 [cardgame-servers 仓库的 `official-servers.json`](https://github.com/dElete0/cardgame-servers/blob/main/official-servers.json)（右上角铅笔图标），改完点「Commit changes」。一两分钟后 [这个网址](https://delete0.github.io/cardgame-servers/official-servers.json)上就是新的。连不上 GitHub 的话，在 Gitee 上改[同一份文件](https://gitee.com/dEleteM/cardgame-servers/blob/main/official-servers.json)也一样，几分钟后两边都是新的。
 2.  官方服务器那一份照样改一份（第 6 节说的那个文件），改完就是新的，不用重启服务器。嫌两处都要改麻烦，可以在服务器上放一个定时任务从仓库里同步，就不用手工改第二处。
 3.  想让 CDN 镜像立刻跟上，在浏览器里打开一次 `https://purge.jsdelivr.net/gh/dElete0/cardgame-servers@main/official-servers.json`。
 
-> **说明：**Gitee 上的镜像不用管：官方服务器每 5 分钟自动把 GitHub 上的新内容同步过去（改完 GitHub 等几分钟就行）。只有**服务器包换了新版本**的时候要另外动手：新包要再传一份到 [Gitee 的发行版](https://gitee.com/dEleteM/cardgame-servers/releases)上，那两个包不在这 5 分钟的自动同步里。
+> **说明：**GitHub 和 Gitee 两边不用自己对：家里的服务器每 5 分钟把两边对齐，**在哪边改都行**（Gitee 上改的，不到一分钟 GitHub 上就是新的）。只有两边在同一会儿都有人改、改到互相冲突的时候要人来合。只有**服务器包换了新版本**的时候要另外动手：新包要再传一份到 [Gitee 的发行版](https://gitee.com/dEleteM/cardgame-servers/releases)上，那两个包不在这 5 分钟的自动同步里。
+
+> **说明：连不上的服务器会被自动摘掉**：清单上的服务器连续 3 轮连不上（照玩家连它的方式握手；一般几分钟内），家里的服务器就把它从 GitHub 和 Gitee 上的清单里摘掉，恢复以后连续 3 轮连得上再放回原来的位置。某台临时下线、临时断网，不用手工去改清单。有一台从小主机那里连不上、玩家却连得上的，在它的那一条里加上 `"skipCheck": true`，就不会被摘。
 
 ### 7.2 换服务器、加服务器（新老交接不空档）
 
 1.  新服务器先架起来，两台官方服务器的 `peerKey` 填成一样的：它们会互相同步排位账本和服务器名单，玩家连哪台都是同一本账。
 2.  清单里把新服务器加进去（老的先留着）。此时玩家两台都连得上。
-3.  确认新服务器稳定以后，把 `defaultId` 改成新服务器的编号，再过一阵把老的那一条删掉。
+3.  确认新服务器稳定以后，把 `defaultId` 改成新服务器的编号，再过一阵把老的那一条删掉（老的服务器关掉不开了的话，它连不上以后会被自动摘掉，见上面）。
 4.  只是改了地址（比如换了域名解析）：直接改那一条的 `udp`／`ws` 就行。
 
 ## 8. 常见问题
@@ -307,7 +309,7 @@
 
 ## English summary
 
-Anyone can host a CardGame server on Linux with the packages from the [cardgame-servers repository's Releases](https://github.com/dElete0/cardgame-servers/releases) page (`linux-x64` and `linux-arm64`; the .NET runtime is included; any glibc distribution works, Alpine/musl does not). A mirror on Gitee — [this guide as plain text](https://gitee.com/dEleteM/cardgame-server-guide) and [the same packages](https://gitee.com/dEleteM/cardgame-servers/releases) — is kept for players in mainland China who cannot reach GitHub; it syncs from GitHub every few minutes.
+Anyone can host a CardGame server on Linux with the packages from the [cardgame-servers repository's Releases](https://github.com/dElete0/cardgame-servers/releases) page (`linux-x64` and `linux-arm64`; the .NET runtime is included; any glibc distribution works, Alpine/musl does not). A mirror on Gitee — [this guide as plain text](https://gitee.com/dEleteM/cardgame-server-guide) and [the same packages](https://gitee.com/dEleteM/cardgame-servers/releases) — is kept for players in mainland China who cannot reach GitHub; it is kept in sync with GitHub in both directions every few minutes.
 
 1.  Unzip to e.g. `/opt/cardgame-server`.
 2.  Edit `Config/dedicated_server.json` (`serverName`, `port` = UDP 21100 by default, `maxPlayers`, `advertiseAddress`). Every option is explained in `Config/dedicated_server.default.json`.
@@ -317,7 +319,7 @@ Anyone can host a CardGame server on Linux with the packages from the [cardgame-
 
 Behind NAT / without a public IP: set `webSocketPublicUrl` to an `wss://` URL served by an HTTPS tunnel (ngrok, Cloudflare Tunnel, frp…). The server listens for WebSocket on `127.0.0.1`, port = UDP port + 10; point the tunnel (or a local reverse proxy with WebSocket upgrade) at it.
 
-The official server list `official-servers.json` in the cardgame-servers repository tells every game client which servers are official and which one is the default, so servers can be added or moved without a game update.
+The official server list `official-servers.json` in the cardgame-servers repository tells every game client which servers are official and which one is the default, so servers can be added or moved without a game update. Servers that stay unreachable are removed from the list automatically (and put back when they return).
 
 ---
 
