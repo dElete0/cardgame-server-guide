@@ -54,6 +54,8 @@
   <p class="lead">任何人都可以用自己的机器开一台 CardGame 服务器：同一台程序既能当玩家自建的服务器，也能当官方服务器，区别只在一个配置文件里的一项。本页讲怎么在 Linux 上架设、怎么让外面连进来、怎么维护官方服务器清单。</p>
 </header>
 
+<div class="note">连不上 GitHub（国内常见）：<strong>Gitee 上有一份一样的</strong>——本教程的文字版在 <a href="https://gitee.com/dEleteM/cardgame-server-guide">gitee.com/dEleteM/cardgame-server-guide</a>，服务器包在 <a href="https://gitee.com/dEleteM/cardgame-servers/releases">Gitee 上的下载页</a>，官方服务器清单也在那边放了一份，游戏自己会去取。GitHub 上有改动，几分钟内自动同步到 Gitee。</div>
+
 <nav class="toc">
   <strong>目录</strong>
   <ol>
@@ -86,7 +88,7 @@
 </div>
 
 <h2 id="download">2. 拿到服务器包</h2>
-<p>到 <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers 仓库的 Releases 页面</a>下载，按机器的架构选：</p>
+<p>到 <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers 仓库的 Releases 页面</a>下载，按机器的架构选。打不开 GitHub 的话，<a href="https://gitee.com/dEleteM/cardgame-servers/releases">Gitee 上的镜像</a>里有同样的两个文件：</p>
 <table>
   <tr><th>文件</th><th>给哪种机器</th></tr>
   <tr><td><code>cardgame-server_linux-x64_日期.zip</code></td><td>普通的电脑、云主机（Intel／AMD）</td></tr>
@@ -251,12 +253,13 @@ ingress:
 <div class="note">走隧道的官方服务器，这一份和第 4.2 节里的 <code>/cardgame-server/</code> 那一段放在同一个 <code>server { }</code> 里就行。</div>
 
 <h2 id="manifest">7. 官方服务器清单 official-servers.json</h2>
-<p>玩家进游戏时先从网上取这份清单，所以<strong>加服务器、换服务器、换默认服务器都不用更新游戏</strong>。游戏按下面的先后取，拿到一份就不再往下取：</p>
+<p>玩家进游戏时先从网上取这份清单，所以<strong>加服务器、换服务器、换默认服务器都不用更新游戏</strong>。游戏按下面的先后取，拿到一份就不再往下取；一处连不上时，等它的时间由剩下的几处平分，所以排在后面的也轮得到：</p>
 <table>
   <tr><th>顺序</th><th>从哪取</th><th>说明</th></tr>
   <tr><td>1</td><td>官方服务器上的那一份</td><td>和服务器放在一处，改完立刻生效</td></tr>
   <tr><td>2</td><td>GitHub Pages（cardgame-servers 仓库）</td><td>服务器那一份取不到时的备用；改仓库里的文件，一两分钟后生效</td></tr>
-  <tr><td>3</td><td>CDN 镜像（jsDelivr）</td><td>再备用；镜像有缓存，最长约 12 小时才更新</td></tr>
+  <tr><td>3</td><td>Gitee 镜像（国内；连不上 GitHub 时走它）</td><td>和 GitHub 上是同一份，几分钟内自动同步过去</td></tr>
+  <tr><td>4</td><td>CDN 镜像（jsDelivr）</td><td>再备用；镜像有缓存，最长约 12 小时才更新</td></tr>
 </table>
 <p>格式：</p>
 <pre><code>{
@@ -282,6 +285,7 @@ ingress:
   <li>官方服务器那一份照样改一份（第 6 节说的那个文件），改完就是新的，不用重启服务器。嫌两处都要改麻烦，可以在服务器上放一个定时任务从仓库里同步，就不用手工改第二处。</li>
   <li>想让 CDN 镜像立刻跟上，在浏览器里打开一次 <code>https://purge.jsdelivr.net/gh/dElete0/cardgame-servers@main/official-servers.json</code>。</li>
 </ol>
+<div class="note">Gitee 上的镜像不用管：官方服务器每 5 分钟自动把 GitHub 上的新内容同步过去（改完 GitHub 等几分钟就行）。只有<strong>服务器包换了新版本</strong>的时候要另外动手：新包要再传一份到 <a href="https://gitee.com/dEleteM/cardgame-servers/releases">Gitee 的发行版</a>上，那两个包不在这 5 分钟的自动同步里。</div>
 <h3>7.2 换服务器、加服务器（新老交接不空档）</h3>
 <ol class="steps">
   <li>新服务器先架起来，两台官方服务器的 <code>peerKey</code> 填成一样的：它们会互相同步排位账本和服务器名单，玩家连哪台都是同一本账。</li>
@@ -315,7 +319,7 @@ ingress:
 
 <h2 id="en">English summary</h2>
 <div class="en">
-<p>Anyone can host a CardGame server on Linux with the packages from the <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers repository's Releases</a> page (<code>linux-x64</code> and <code>linux-arm64</code>; the .NET runtime is included; any glibc distribution works, Alpine/musl does not).</p>
+<p>Anyone can host a CardGame server on Linux with the packages from the <a href="https://github.com/dElete0/cardgame-servers/releases">cardgame-servers repository's Releases</a> page (<code>linux-x64</code> and <code>linux-arm64</code>; the .NET runtime is included; any glibc distribution works, Alpine/musl does not). A mirror on Gitee — <a href="https://gitee.com/dEleteM/cardgame-server-guide">this guide as plain text</a> and <a href="https://gitee.com/dEleteM/cardgame-servers/releases">the same packages</a> — is kept for players in mainland China who cannot reach GitHub; it syncs from GitHub every few minutes.</p>
 <ol>
   <li>Unzip to e.g. <code>/opt/cardgame-server</code>.</li>
   <li>Edit <code>Config/dedicated_server.json</code> (<code>serverName</code>, <code>port</code> = UDP 21100 by default, <code>maxPlayers</code>, <code>advertiseAddress</code>). Every option is explained in <code>Config/dedicated_server.default.json</code>.</li>
@@ -327,7 +331,7 @@ ingress:
 <p>The official server list <code>official-servers.json</code> in the cardgame-servers repository tells every game client which servers are official and which one is the default, so servers can be added or moved without a game update.</p>
 </div>
 
-<footer>CardGame 独立服务器 · 本页在 <a href="https://github.com/dElete0/cardgame-server-guide">dElete0/cardgame-server-guide</a> 维护；官方服务器清单 <code>official-servers.json</code> 和服务器程序在 <a href="https://github.com/dElete0/cardgame-servers">dElete0/cardgame-servers</a> · 更新于 2026-12-22</footer>
+<footer>CardGame 独立服务器 · 本页在 <a href="https://github.com/dElete0/cardgame-server-guide">dElete0/cardgame-server-guide</a> 维护（国内镜像 <a href="https://gitee.com/dEleteM/cardgame-server-guide">Gitee</a>）；官方服务器清单 <code>official-servers.json</code> 和服务器程序在 <a href="https://github.com/dElete0/cardgame-servers">dElete0/cardgame-servers</a>（国内镜像 <a href="https://gitee.com/dEleteM/cardgame-servers">Gitee</a>） · 更新于 2026-12-23</footer>
 </main>
 </body>
 </html>

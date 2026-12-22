@@ -3,6 +3,7 @@
 > **这是教程的文字版**，内容和网页版一样，给连不上 GitHub 网页的人看。
 >
 > - 网页版（GitHub Pages）：https://delete0.github.io/cardgame-server-guide/
+> - 国内镜像（Gitee）：https://gitee.com/dEleteM/cardgame-server-guide
 
 **目录**
 
@@ -17,6 +18,8 @@
 9. English summary
 
 任何人都可以用自己的机器开一台 CardGame 服务器：同一台程序既能当玩家自建的服务器，也能当官方服务器，区别只在一个配置文件里的一项。本页讲怎么在 Linux 上架设、怎么让外面连进来、怎么维护官方服务器清单。
+
+> **说明：**连不上 GitHub（国内常见）：**Gitee 上有一份一样的**——本教程的文字版在 [gitee.com/dEleteM/cardgame-server-guide](https://gitee.com/dEleteM/cardgame-server-guide)，服务器包在 [Gitee 上的下载页](https://gitee.com/dEleteM/cardgame-servers/releases)，官方服务器清单也在那边放了一份，游戏自己会去取。GitHub 上有改动，几分钟内自动同步到 Gitee。
 
 ## 1. 先选一种情况
 
@@ -34,7 +37,7 @@
 
 ## 2. 拿到服务器包
 
-到 [cardgame-servers 仓库的 Releases 页面](https://github.com/dElete0/cardgame-servers/releases)下载，按机器的架构选：
+到 [cardgame-servers 仓库的 Releases 页面](https://github.com/dElete0/cardgame-servers/releases)下载，按机器的架构选。打不开 GitHub 的话，[Gitee 上的镜像](https://gitee.com/dEleteM/cardgame-servers/releases)里有同样的两个文件：
 
 | 文件 | 给哪种机器 |
 |----|----|
@@ -228,13 +231,14 @@
 
 ## 7. 官方服务器清单 official-servers.json
 
-玩家进游戏时先从网上取这份清单，所以**加服务器、换服务器、换默认服务器都不用更新游戏**。游戏按下面的先后取，拿到一份就不再往下取：
+玩家进游戏时先从网上取这份清单，所以**加服务器、换服务器、换默认服务器都不用更新游戏**。游戏按下面的先后取，拿到一份就不再往下取；一处连不上时，等它的时间由剩下的几处平分，所以排在后面的也轮得到：
 
 | 顺序 | 从哪取 | 说明 |
 |----|----|----|
 | 1 | 官方服务器上的那一份 | 和服务器放在一处，改完立刻生效 |
 | 2 | GitHub Pages（cardgame-servers 仓库） | 服务器那一份取不到时的备用；改仓库里的文件，一两分钟后生效 |
-| 3 | CDN 镜像（jsDelivr） | 再备用；镜像有缓存，最长约 12 小时才更新 |
+| 3 | Gitee 镜像（国内；连不上 GitHub 时走它） | 和 GitHub 上是同一份，几分钟内自动同步过去 |
+| 4 | CDN 镜像（jsDelivr） | 再备用；镜像有缓存，最长约 12 小时才更新 |
 
 格式：
 
@@ -261,6 +265,8 @@
 1.  在 GitHub 上打开 [cardgame-servers 仓库的 `official-servers.json`](https://github.com/dElete0/cardgame-servers/blob/main/official-servers.json)（右上角铅笔图标），改完点「Commit changes」。一两分钟后 [这个网址](https://delete0.github.io/cardgame-servers/official-servers.json)上就是新的。
 2.  官方服务器那一份照样改一份（第 6 节说的那个文件），改完就是新的，不用重启服务器。嫌两处都要改麻烦，可以在服务器上放一个定时任务从仓库里同步，就不用手工改第二处。
 3.  想让 CDN 镜像立刻跟上，在浏览器里打开一次 `https://purge.jsdelivr.net/gh/dElete0/cardgame-servers@main/official-servers.json`。
+
+> **说明：**Gitee 上的镜像不用管：官方服务器每 5 分钟自动把 GitHub 上的新内容同步过去（改完 GitHub 等几分钟就行）。只有**服务器包换了新版本**的时候要另外动手：新包要再传一份到 [Gitee 的发行版](https://gitee.com/dEleteM/cardgame-servers/releases)上，那两个包不在这 5 分钟的自动同步里。
 
 ### 7.2 换服务器、加服务器（新老交接不空档）
 
@@ -301,7 +307,7 @@
 
 ## English summary
 
-Anyone can host a CardGame server on Linux with the packages from the [cardgame-servers repository's Releases](https://github.com/dElete0/cardgame-servers/releases) page (`linux-x64` and `linux-arm64`; the .NET runtime is included; any glibc distribution works, Alpine/musl does not).
+Anyone can host a CardGame server on Linux with the packages from the [cardgame-servers repository's Releases](https://github.com/dElete0/cardgame-servers/releases) page (`linux-x64` and `linux-arm64`; the .NET runtime is included; any glibc distribution works, Alpine/musl does not). A mirror on Gitee — [this guide as plain text](https://gitee.com/dEleteM/cardgame-server-guide) and [the same packages](https://gitee.com/dEleteM/cardgame-servers/releases) — is kept for players in mainland China who cannot reach GitHub; it syncs from GitHub every few minutes.
 
 1.  Unzip to e.g. `/opt/cardgame-server`.
 2.  Edit `Config/dedicated_server.json` (`serverName`, `port` = UDP 21100 by default, `maxPlayers`, `advertiseAddress`). Every option is explained in `Config/dedicated_server.default.json`.
@@ -317,4 +323,4 @@ The official server list `official-servers.json` in the cardgame-servers reposit
 
 CardGame 独立服务器 · 本页在 [dElete0/cardgame-server-guide](https://github.com/dElete0/cardgame-server-guide) 维护；官方服务器清单 `official-servers.json` 和服务器程序在 [dElete0/cardgame-servers](https://github.com/dElete0/cardgame-servers)。
 
-*本文件由 `index.html` 生成，更新于 2026-12-22；要改内容请改 `index.html`。*
+*本文件由 `index.html` 生成，更新于 2026-12-23；要改内容请改 `index.html`。*
